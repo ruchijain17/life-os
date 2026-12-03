@@ -190,6 +190,90 @@ Job applications previously had no way to retain the original listing, making it
 - Why external links opened with `target="_blank"` should include `rel="noopener noreferrer"`.
 - How ORM schema updates differ from versioned database migrations.
 
+## Iteration 6 - PostgreSQL persistence
+
+**Status:** Backend configured; local PostgreSQL connection smoke test pending
+**Date:** 2026-12-03
+**Builds on:** Iteration 1.a (API persistence), Iteration 5 (job posting field)
+
+### Goal
+
+Replace the runtime in-memory H2 database with the locally installed PostgreSQL database so application data survives Spring restarts.
+
+### What changed
+
+- Added the PostgreSQL JDBC driver for runtime use and limited H2 to the test scope.
+- Configured the application to use `jdbc:postgresql://localhost:5432/lifeos` and the `lifeos_app` database role by default.
+- Read the app database password from the required `LIFE_OS_DB_PASSWORD` environment variable rather than storing credentials in source.
+- Added test-only H2 configuration so the integration tests remain isolated from a developer's local PostgreSQL instance.
+- Kept Hibernate schema updates enabled for this initial local setup; add versioned migrations before relying on schema changes in production.
+
+### Problem and decision
+
+The previous `jdbc:h2:mem:lifeosdb` database existed only in process memory and was lost on application restart. PostgreSQL is now the runtime database, while test cases use an isolated in-memory H2 database for repeatable test runs. The application-specific PostgreSQL role keeps the API from using the `postgres` administrator account.
+
+### Verification
+
+- `.\mvnw.cmd test` passed: 5 tests, 0 failures, 0 errors, using test-only H2.
+- Local PostgreSQL 17.12 and the `lifeos_app` role/database were created by the developer.
+- Starting Spring against the local PostgreSQL instance and exercising the API remains to be verified.
+
+### STAR interview draft
+
+- **Situation:** Life OS used in-memory H2, so job, interview, and learning records disappeared whenever the API restarted.
+- **Task:** Move runtime persistence to PostgreSQL without making automated tests depend on an external local database.
+- **Action:** Added the PostgreSQL JDBC driver, configured environment-based credentials and an application-specific DB role, and retained H2 only in test scope with a dedicated test configuration.
+- **Result:** The backend integration suite still passes independently. The final local PostgreSQL connection and API persistence smoke test is the next verification step.
+
+### Interview topics to review
+
+- Why local/test databases may differ from the production database, and the compatibility risks of that choice.
+- Why an application should connect with a least-privilege database role rather than a database superuser.
+- Why passwords belong in environment-specific secret storage rather than source control.
+- Why Hibernate `ddl-auto=update` is convenient locally but versioned migrations are more reliable for shared deployments.
+
+## Iteration 7 - SQL practice and frontend organization
+
+**Status:** Implemented; builds verified
+**Date:** 2026-12-03
+**Builds on:** Iteration 2 (React frontend), Iteration 6 (PostgreSQL)
+
+### Goal
+
+Make it easier to understand the frontend, create records through its UI, and inspect/practice queries against the PostgreSQL schema.
+
+### What changed
+
+- Split the single large React app view into page components under `frontend/src/pages/`.
+- Moved shared icons and record UI elements into `frontend/src/components/`, and date/text/URL helpers into `frontend/src/utils/`.
+- Added `docs/queries.sql` with `psql` navigation commands, table/column/constraint/index inspection, and SQL interview exercises including top-two queries and `ROW_NUMBER`.
+- Updated the frontend README with PostgreSQL-backed startup steps, UI data-entry walkthroughs, and the revised frontend folder map.
+
+### Problem and decision
+
+The original `App.tsx` combined navigation, filtering, shared UI elements, and four page views, making it harder to find and change a specific feature. The refactor keeps the existing visual design and behavior while separating page-specific rendering and reusable UI/utilities. SQL examples use the actual PostgreSQL table/column names and focus on job data already represented by the schema.
+
+### Verification
+
+- `npm run build` passed TypeScript checking and generated the production bundle.
+- `.\mvnw.cmd test` passed: 5 tests, 0 failures, 0 errors.
+- GET requests to `/api/jobs`, `/api/interview-feedback`, and `/api/learnings` all succeeded against the running PostgreSQL-backed API.
+- The developer confirmed the UI loaded data from PostgreSQL. A visual browser review was not performed in this change.
+
+### STAR interview draft
+
+- **Situation:** The Life OS frontend worked, but its main component mixed multiple pages and shared controls, while database exploration required remembering table details and SQL syntax.
+- **Task:** Improve code navigation, explain how to enter records through the UI, and provide practical SQL learning examples against the real schema.
+- **Action:** Extracted page views, reusable components, and pure formatting/URL helpers; documented the UI create flows; and added `psql` inspection commands and ranking/search queries.
+- **Result:** The frontend still builds, backend tests pass, all three APIs respond against PostgreSQL, and the project now has a reusable SQL practice reference.
+
+### Interview topics to review
+
+- How component boundaries improve React maintainability without changing the user-facing behavior.
+- Why pure formatting and URL validation functions belong outside page rendering.
+- How `information_schema` and `pg_indexes` expose PostgreSQL schema metadata.
+- How `LIMIT`, `ILIKE`, `ROW_NUMBER()`, and `PARTITION BY` solve different top-N query problems.
+
 ## Template for the next iteration
 
 Copy this section when adding the next meaningful feature:
@@ -243,3 +327,10 @@ This log is append-only. Do not silently replace completed iteration details. Ea
 - **New feature or file:** Append a numbered iteration and reference the prior iteration it builds on; do not rewrite older iteration sections.
 - **Correction or changed result:** Append an amendment with the old value, new value, date, and reason. Keep the earlier text available as history.
 - **Interview story:** Update the current iteration's STAR draft only by appending an amendment or a clearly dated refinement; do not erase the earlier draft.
+
+### Amendment A3 - 2026-12-03 - PostgreSQL connection verification
+
+- **Previous status:** Iteration 6 stated that the local PostgreSQL connection and API smoke test were pending.
+- **Updated result:** Spring startup logs reported PostgreSQL 17.12 through HikariCP; POST and GET for a job succeeded; GET requests for jobs, interview feedback, and learnings all returned successfully; the developer confirmed the UI loaded PostgreSQL-backed data.
+- **Still to verify:** Restarting Spring and confirming the same saved row remains afterward.
+- **Why:** The local runtime checks completed after the original iteration entry was written; this amendment preserves its earlier pending status while recording the new evidence.

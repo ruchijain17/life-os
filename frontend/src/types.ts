@@ -39,6 +39,7 @@ export interface LearningTopic {
 export type LearningTopicInput = Omit<LearningTopic, "id">;
 
 export type EntryKind = "job" | "interview" | "learning";
+export type Page = "overview" | "jobs" | "interviews" | "learnings";
 
 export type EntryDraft =
   | { kind: "job"; data: JobApplicationInput }
