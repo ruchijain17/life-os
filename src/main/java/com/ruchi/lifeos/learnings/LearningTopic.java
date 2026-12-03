@@ -1,4 +1,4 @@
-package main.java.com.ruchi.lifeos.learnings;
+package com.ruchi.lifeos.learnings;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;

@@ -1,4 +1,4 @@
-package main.java.com.ruchi.lifeos.job;
+package com.ruchi.lifeos.job;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

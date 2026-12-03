@@ -1,4 +1,4 @@
-package main.java.com.ruchi.lifeos.learnings;
+package com.ruchi.lifeos.learnings;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

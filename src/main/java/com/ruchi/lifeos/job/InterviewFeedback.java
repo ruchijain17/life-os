@@ -1,4 +1,4 @@
-package main.java.com.ruchi.lifeos.job;
+package com.ruchi.lifeos.job;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
