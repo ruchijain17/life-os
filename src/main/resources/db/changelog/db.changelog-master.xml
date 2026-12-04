@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd">
+
+    <!-- Baseline for new databases; existing tables are left intact and validated by Hibernate. -->
+    <changeSet id="001-create-job-application" author="life-os">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="public" tableName="job_application"/>
+            </not>
+        </preConditions>
+        <createTable schemaName="public" tableName="job_application">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="company" type="VARCHAR(255)"/>
+            <column name="portal" type="VARCHAR(255)"/>
+            <column name="location" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="salary_expected" type="VARCHAR(255)"/>
+            <column name="applied_date" type="DATE"/>
+            <column name="job_url" type="VARCHAR(2048)"/>
+            <column name="notes" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="002-create-interview-feedback" author="life-os">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="public" tableName="interview_feedback"/>
+            </not>
+        </preConditions>
+        <createTable schemaName="public" tableName="interview_feedback">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="company" type="VARCHAR(255)"/>
+            <column name="interview_date" type="DATE"/>
+            <column name="round" type="VARCHAR(255)"/>
+            <column name="questions_asked" type="VARCHAR(255)"/>
+            <column name="whatimissed" type="VARCHAR(255)"/>
+            <column name="whatilearned" type="VARCHAR(255)"/>
+            <column name="howifelt" type="VARCHAR(255)"/>
+            <column name="next_action" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="003-create-learning-topic" author="life-os">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="public" tableName="learning_topic"/>
+            </not>
+        </preConditions>
+        <createTable schemaName="public" tableName="learning_topic">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="topic" type="VARCHAR(255)"/>
+            <column name="category" type="VARCHAR(255)"/>
+            <column name="real_life_example" type="VARCHAR(255)"/>
+            <column name="my_notes" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="learned_date" type="DATE"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="004-widen-interview-reflection-columns-postgresql" author="life-os" dbms="postgresql">
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="questions_asked" newDataType="TEXT"/>
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="whatimissed" newDataType="TEXT"/>
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="whatilearned" newDataType="TEXT"/>
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="next_action" newDataType="TEXT"/>
+    </changeSet>
+
+    <changeSet id="005-widen-interview-reflection-columns-h2" author="life-os" dbms="h2">
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="questions_asked" newDataType="VARCHAR(100000)"/>
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="whatimissed" newDataType="VARCHAR(100000)"/>
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="whatilearned" newDataType="VARCHAR(100000)"/>
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="next_action" newDataType="VARCHAR(100000)"/>
+    </changeSet>
+
+    <changeSet id="006-add-interview-process-postgresql" author="life-os" dbms="postgresql">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <columnExists schemaName="public" tableName="interview_feedback"
+                              columnName="interview_process"/>
+            </not>
+        </preConditions>
+        <addColumn schemaName="public" tableName="interview_feedback">
+            <column name="interview_process" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="007-add-interview-process-h2" author="life-os" dbms="h2">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <columnExists schemaName="public" tableName="interview_feedback"
+                              columnName="interview_process"/>
+            </not>
+        </preConditions>
+        <addColumn schemaName="public" tableName="interview_feedback">
+            <column name="interview_process" type="VARCHAR(100000)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="008-add-interview-quick-notes-postgresql" author="life-os" dbms="postgresql">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <columnExists schemaName="public" tableName="interview_feedback"
+                              columnName="quick_notes"/>
+            </not>
+        </preConditions>
+        <addColumn schemaName="public" tableName="interview_feedback">
+            <column name="quick_notes" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="009-add-interview-quick-notes-h2" author="life-os" dbms="h2">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <columnExists schemaName="public" tableName="interview_feedback"
+                              columnName="quick_notes"/>
+            </not>
+        </preConditions>
+        <addColumn schemaName="public" tableName="interview_feedback">
+            <column name="quick_notes" type="VARCHAR(100000)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="010-normalize-interview-long-text-types-postgresql" author="life-os" dbms="postgresql">
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="interview_process" newDataType="TEXT"/>
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="quick_notes" newDataType="TEXT"/>
+    </changeSet>
+
+    <changeSet id="011-normalize-interview-long-text-types-h2" author="life-os" dbms="h2">
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="interview_process" newDataType="VARCHAR(100000)"/>
+        <modifyDataType schemaName="public" tableName="interview_feedback"
+                        columnName="quick_notes" newDataType="VARCHAR(100000)"/>
+    </changeSet>
+
+    <changeSet id="012-add-learning-possible-questions" author="life-os">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <columnExists schemaName="public" tableName="learning_topic"
+                              columnName="possible_questions"/>
+            </not>
+        </preConditions>
+        <addColumn schemaName="public" tableName="learning_topic">
+            <column name="possible_questions" type="VARCHAR(10000)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="013-widen-learning-possible-questions" author="life-os">
+        <modifyDataType schemaName="public" tableName="learning_topic"
+                        columnName="possible_questions" newDataType="VARCHAR(10000)"/>
+    </changeSet>
+
+    <changeSet id="014-widen-learning-my-notes-postgresql" author="life-os" dbms="postgresql">
+        <modifyDataType schemaName="public" tableName="learning_topic"
+                        columnName="my_notes" newDataType="TEXT"/>
+    </changeSet>
+
+    <changeSet id="015-widen-learning-my-notes-h2" author="life-os" dbms="h2">
+        <modifyDataType schemaName="public" tableName="learning_topic"
+                        columnName="my_notes" newDataType="VARCHAR(100000)"/>
+    </changeSet>
+
+    <changeSet id="016-add-job-recruiter-contact" author="life-os">
+        <addColumn schemaName="public" tableName="job_application">
+            <column name="recruiter_name" type="VARCHAR(255)"/>
+            <column name="recruiter_phone" type="VARCHAR(50)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="017-add-job-description-postgresql" author="life-os" dbms="postgresql">
+        <addColumn schemaName="public" tableName="job_application">
+            <column name="job_description" type="TEXT"/>
+            <column name="job_description_file_name" type="VARCHAR(255)"/>
+            <column name="job_description_file_content_base64" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="018-add-job-description-h2" author="life-os" dbms="h2">
+        <addColumn schemaName="public" tableName="job_application">
+            <column name="job_description" type="VARCHAR(100000)"/>
+            <column name="job_description_file_name" type="VARCHAR(255)"/>
+            <column name="job_description_file_content_base64" type="VARCHAR(15000000)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="019-add-job-follow-up-date" author="life-os">
+        <addColumn schemaName="public" tableName="job_application">
+            <column name="follow_up_date" type="DATE"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="020-create-outbox-event-postgresql" author="life-os" dbms="postgresql">
+        <createTable schemaName="public" tableName="outbox_event">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="event_key" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payload" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="published_at" type="TIMESTAMP"/>
+        </createTable>
+        <createIndex schemaName="public" tableName="outbox_event" indexName="idx_outbox_unpublished">
+            <column name="published_at"/>
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="021-create-outbox-event-h2" author="life-os" dbms="h2">
+        <createTable schemaName="public" tableName="outbox_event">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="event_key" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payload" type="VARCHAR(100000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="published_at" type="TIMESTAMP"/>
+        </createTable>
+        <createIndex schemaName="public" tableName="outbox_event" indexName="idx_outbox_unpublished">
+            <column name="published_at"/>
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="022-create-revisit-item" author="life-os">
+        <createTable schemaName="public" tableName="revisit_item">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="source_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="label" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="summary" type="VARCHAR(500)"/>
+            <column name="due_date" type="DATE"/>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint schemaName="public" tableName="revisit_item"
+                             columnNames="source_type,source_id,reason"
+                             constraintName="uk_revisit_source_reason"/>
+    </changeSet>
+</databaseChangeLog>

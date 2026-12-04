@@ -3,6 +3,7 @@ export type IconName =
   | "jobs"
   | "interviews"
   | "learnings"
+  | "revisits"
   | "plus"
   | "refresh"
   | "search";
@@ -55,6 +56,13 @@ export default function Icon({
         <svg {...common}>
           <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z" />
           <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6" />
+        </svg>
+      );
+    case "revisits":
+      return (
+        <svg {...common}>
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h6" />
         </svg>
       );
     case "plus":

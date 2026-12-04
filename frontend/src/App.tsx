@@ -5,14 +5,16 @@ import InterviewsPage from "./pages/InterviewsPage";
 import JobsPage from "./pages/JobsPage";
 import LearningsPage from "./pages/LearningsPage";
 import OverviewPage from "./pages/OverviewPage";
+import RevisitsPage from "./pages/RevisitsPage";
 import { useLifeOsData } from "./hooks/useLifeOsData";
-import type { EntryDraft, EntryKind, Page } from "./types";
+import type { EditableEntry, EntryDraft, EntryKind, Page, RevisitItem } from "./types";
 
 const navigation: { id: Page; label: string; icon: IconName }[] = [
   { id: "overview", label: "Overview", icon: "overview" },
   { id: "jobs", label: "Job search", icon: "jobs" },
   { id: "interviews", label: "Interview notes", icon: "interviews" },
   { id: "learnings", label: "Learning tracker", icon: "learnings" },
+  { id: "revisits", label: "Revisit", icon: "revisits" },
 ];
 
 const pageTitles: Record<Page, { eyebrow: string; title: string; subtitle: string }> = {
@@ -36,6 +38,11 @@ const pageTitles: Record<Page, { eyebrow: string; title: string; subtitle: strin
     title: "Learning tracker",
     subtitle: "Capture what you learned and what deserves another look.",
   },
+  revisits: {
+    eyebrow: "REVIEW & FOLLOW THROUGH",
+    title: "Revisit",
+    subtitle: "Return to learning gaps, interview reflections, and dated job follow-ups.",
+  },
 };
 
 const entryForPage: Partial<Record<Page, EntryKind>> = {
@@ -49,16 +56,23 @@ export default function App() {
     jobs,
     interviews,
     learnings,
+    revisits,
     loading,
     error,
     refresh,
     addJob,
     addInterview,
     addLearning,
+    editJob,
+    uploadJobDescription,
+    editInterview,
+    editLearning,
+    completeRevisit,
   } = useLifeOsData();
   const [page, setPage] = useState<Page>("overview");
   const [query, setQuery] = useState("");
   const [entryKind, setEntryKind] = useState<EntryKind | null>(null);
+  const [editingEntry, setEditingEntry] = useState<EditableEntry | null>(null);
   const [showChooser, setShowChooser] = useState(false);
 
   const pageInfo = pageTitles[page];
@@ -68,7 +82,7 @@ export default function App() {
   const searchTerm = query.trim().toLowerCase();
   const filteredJobs = useMemo(
     () => jobs.filter((job) =>
-      `${job.company ?? ""} ${job.status ?? ""} ${job.location ?? ""}`
+      `${job.company ?? ""} ${job.status ?? ""} ${job.location ?? ""} ${job.recruiterName ?? ""} ${job.recruiterPhone ?? ""}`
         .toLowerCase()
         .includes(searchTerm),
     ),
@@ -84,7 +98,7 @@ export default function App() {
   );
   const filteredLearnings = useMemo(
     () => learnings.filter((item) =>
-      `${item.topic ?? ""} ${item.category ?? ""} ${item.status ?? ""}`
+      `${item.topic ?? ""} ${item.category ?? ""} ${item.status ?? ""} ${item.possibleQuestions ?? ""}`
         .toLowerCase()
         .includes(searchTerm),
     ),
@@ -93,7 +107,7 @@ export default function App() {
 
   async function handleCreate(entry: EntryDraft) {
     if (entry.kind === "job") {
-      await addJob(entry.data);
+      return addJob(entry.data);
     } else if (entry.kind === "interview") {
       await addInterview(entry.data);
     } else {
@@ -101,7 +115,18 @@ export default function App() {
     }
   }
 
+  async function handleUpdate(id: number, entry: EntryDraft) {
+    if (entry.kind === "job") {
+      await editJob(id, entry.data);
+    } else if (entry.kind === "interview") {
+      await editInterview(id, entry.data);
+    } else {
+      await editLearning(id, entry.data);
+    }
+  }
+
   function openCreate() {
+    setEditingEntry(null);
     const kind = entryForPage[page];
 
     if (kind) {
@@ -113,13 +138,49 @@ export default function App() {
 
   function chooseEntry(kind: EntryKind) {
     setShowChooser(false);
+    setEditingEntry(null);
     setEntryKind(kind);
+  }
+
+  function openEdit(entry: EditableEntry) {
+    setEntryKind(null);
+    setEditingEntry(entry);
+  }
+
+  function closeEntryDialog() {
+    setEntryKind(null);
+    setEditingEntry(null);
   }
 
   function navigate(nextPage: Page) {
     setPage(nextPage);
     setQuery("");
     setShowChooser(false);
+  }
+
+  function openRevisitSource(item: RevisitItem) {
+    if (item.sourceType === "LEARNING") {
+      const source = learnings.find((topic) => topic.id === item.sourceId);
+      if (source) {
+        setPage("learnings");
+        setEntryKind(null);
+        setEditingEntry({ kind: "learning", data: source });
+      }
+    } else if (item.sourceType === "INTERVIEW") {
+      const source = interviews.find((feedback) => feedback.id === item.sourceId);
+      if (source) {
+        setPage("interviews");
+        setEntryKind(null);
+        setEditingEntry({ kind: "interview", data: source });
+      }
+    } else {
+      const source = jobs.find((job) => job.id === item.sourceId);
+      if (source) {
+        setPage("jobs");
+        setEntryKind(null);
+        setEditingEntry({ kind: "job", data: source });
+      }
+    }
   }
 
   return (
@@ -150,6 +211,11 @@ export default function App() {
               <span>{item.label}</span>
               {item.id === "jobs" && jobs.length > 0 && (
                 <span className="nav-count">{jobs.length}</span>
+              )}
+              {item.id === "revisits" && revisits.filter((revisit) => revisit.status === "PENDING").length > 0 && (
+                <span className="nav-count">
+                  {revisits.filter((revisit) => revisit.status === "PENDING").length}
+                </span>
               )}
             </button>
           ))}
@@ -203,7 +269,7 @@ export default function App() {
               <h1>{pageInfo.title}</h1>
               <p className="page-subtitle">{pageInfo.subtitle}</p>
             </div>
-            {page !== "overview" && (
+            {page !== "overview" && page !== "revisits" && (
               <button className="button button-primary page-add" type="button" onClick={openCreate}>
                 <Icon name="plus" size={17} />
                 Add {page === "jobs" ? "application" : page === "interviews" ? "notes" : "topic"}
@@ -245,6 +311,7 @@ export default function App() {
               query={query}
               onQueryChange={setQuery}
               onAdd={() => setEntryKind("job")}
+              onEdit={(job) => openEdit({ kind: "job", data: job })}
             />
           )}
           {page === "interviews" && (
@@ -255,6 +322,7 @@ export default function App() {
               query={query}
               onQueryChange={setQuery}
               onAdd={() => setEntryKind("interview")}
+              onEdit={(item) => openEdit({ kind: "interview", data: item })}
             />
           )}
           {page === "learnings" && (
@@ -266,6 +334,15 @@ export default function App() {
               query={query}
               onQueryChange={setQuery}
               onAdd={() => setEntryKind("learning")}
+              onEdit={(topic) => openEdit({ kind: "learning", data: topic })}
+            />
+          )}
+          {page === "revisits" && (
+            <RevisitsPage
+              revisits={revisits}
+              loading={loading}
+              onComplete={completeRevisit}
+              onOpenSource={openRevisitSource}
             />
           )}
 
@@ -274,9 +351,13 @@ export default function App() {
       </main>
 
       <EntryDialog
-        kind={entryKind}
-        onClose={() => setEntryKind(null)}
+        key={editingEntry ? `${editingEntry.kind}-${editingEntry.data.id}` : `new-${entryKind ?? "none"}`}
+        kind={editingEntry?.kind ?? entryKind}
+        entry={editingEntry}
+        onClose={closeEntryDialog}
         onSubmit={handleCreate}
+        onUpdate={handleUpdate}
+        onUploadJobDescription={uploadJobDescription}
       />
     </div>
   );

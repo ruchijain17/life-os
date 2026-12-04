@@ -876,6 +876,28 @@ button:disabled {
   margin-bottom: 13px;
 }
 
+.record-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.record-edit-button {
+  padding: 4px 8px;
+  border: 1px solid #e8e5fb;
+  border-radius: 6px;
+  color: #6558c8;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.record-edit-button:hover {
+  border-color: #c9c3f1;
+  background: #f8f7ff;
+}
+
 .record-card h3 {
   margin: 0;
   color: #2d3646;

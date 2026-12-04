@@ -12,17 +12,26 @@ import java.util.List;
 @Tag(name = "Interview feedback", description = "Save and review interview reflections.")
 public class InterviewFeedbackController {
 
-    private final InterviewFeedbackRepository repo;
+    private final InterviewFeedbackService service;
     
-    public InterviewFeedbackController(InterviewFeedbackRepository repo) { this.repo = repo; }
+    public InterviewFeedbackController(InterviewFeedbackService service) { this.service = service; }
 
     @GetMapping
     @Operation(summary = "List interview feedback")
     @ApiResponse(responseCode = "200", description = "Interview feedback returned.")
-    public List<InterviewFeedback> getAll() { return repo.findAll(); }
+    public List<InterviewFeedback> getAll() { return service.getAll(); }
 
     @PostMapping
     @Operation(summary = "Create interview feedback")
     @ApiResponse(responseCode = "200", description = "Interview feedback created.")
-    public InterviewFeedback create(@RequestBody InterviewFeedback feedback) { return repo.save(feedback); }
+    public InterviewFeedback create(@RequestBody InterviewFeedback feedback) { return service.create(feedback); }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Replace interview feedback")
+    @ApiResponse(responseCode = "200", description = "Interview feedback updated.")
+    public InterviewFeedback update(
+            @PathVariable Long id,
+            @RequestBody InterviewFeedback feedback) {
+        return service.update(id, feedback);
+    }
 }

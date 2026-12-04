@@ -9,6 +9,7 @@ interface InterviewsPageProps {
   query: string;
   onQueryChange: (value: string) => void;
   onAdd: () => void;
+  onEdit: (item: InterviewFeedback) => void;
 }
 
 export default function InterviewsPage({
@@ -18,6 +19,7 @@ export default function InterviewsPage({
   query,
   onQueryChange,
   onAdd,
+  onEdit,
 }: InterviewsPageProps) {
   return (
     <section className="records-section">
@@ -35,9 +37,28 @@ export default function InterviewsPage({
         <div className="records-grid">
           {interviews.map((item) => (
             <article className="record-card" key={item.id}>
-              <div className="record-card-top"><span className="category-label">INTERVIEW REFLECTION</span><span className="date-label">{formatDate(item.interviewDate)}</span></div>
+              <div className="record-card-top">
+                <span className="category-label">INTERVIEW REFLECTION</span>
+                <div className="record-card-actions">
+                  <span className="date-label">{formatDate(item.interviewDate)}</span>
+                  <button
+                    className="record-edit-button"
+                    type="button"
+                    onClick={() => onEdit(item)}
+                    aria-label={`Edit interview notes for ${item.company || "untitled company"}`}
+                  >
+                    Edit
+                  </button>
+                </div>
+              </div>
               <h3>{item.company || "Untitled company"}</h3>
               <p className="record-subtitle">{item.round || "Interview"}{item.howIFelt ? ` · ${item.howIFelt}` : ""}</p>
+              {item.interviewProcess && (
+                <p className="record-description"><strong>Process:</strong> {item.interviewProcess}</p>
+              )}
+              {item.quickNotes && (
+                <p className="record-description"><strong>Quick notes:</strong> {item.quickNotes}</p>
+              )}
               {item.questionsAsked && <p className="record-description"><strong>Questions:</strong> {item.questionsAsked}</p>}
               {item.whatILearned && <p className="record-example"><span>LEARNED</span>{item.whatILearned}</p>}
               {item.nextAction && <div className="next-action"><span>NEXT</span>{item.nextAction}</div>}

@@ -7,3 +7,18 @@ MongoDB: document DB, but your current job/interview/learning data fits relation
 
 
 
+# psql commands:
+open powershell and check version plsql --version
+psql -U postgres -h localhost -p 5432 and provide pwd when prompted.
+\l - will show all the databases.
+\c - connect to db
+
+\conninfo          -- current connection
+\l                 -- databases
+\dt                -- tables
+\d+ public.job_application
+\d+ public.interview_feedback
+\d+ public.learning_topic
+\du                -- roles/users
+\x on              -- expanded output
+\q                 -- quit

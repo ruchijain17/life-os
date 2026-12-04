@@ -3,6 +3,7 @@ import type {
   InterviewFeedback,
   JobApplication,
   LearningTopic,
+  RevisitItem,
 } from "./types";
 
 export const jobsState = atom<JobApplication[]>({
@@ -17,5 +18,10 @@ export const interviewFeedbackState = atom<InterviewFeedback[]>({
 
 export const learningTopicsState = atom<LearningTopic[]>({
   key: "lifeOs/learningTopics",
+  default: [],
+});
+
+export const revisitsState = atom<RevisitItem[]>({
+  key: "lifeOs/revisits",
   default: [],
 });

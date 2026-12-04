@@ -10,19 +10,39 @@ interface LearningsPageProps {
   query: string;
   onQueryChange: (value: string) => void;
   onAdd: () => void;
+  onEdit: (topic: LearningTopic) => void;
 }
 
-function LearningCard({ topic }: { topic: LearningTopic }) {
+function LearningCard({
+  topic,
+  onEdit,
+}: {
+  topic: LearningTopic;
+  onEdit: (topic: LearningTopic) => void;
+}) {
   return (
     <article className="record-card learning-card">
       <div className="record-card-top">
         <span className="category-label">{humanize(topic.category)}</span>
-        <Badge value={topic.status} />
+        <div className="record-card-actions">
+          <Badge value={topic.status} />
+          <button
+            className="record-edit-button"
+            type="button"
+            onClick={() => onEdit(topic)}
+            aria-label={`Edit learning topic ${topic.topic || "untitled topic"}`}
+          >
+            Edit
+          </button>
+        </div>
       </div>
       <h3>{topic.topic || "Untitled topic"}</h3>
       <p className="record-description">{topic.myNotes || topic.realLifeExample || "No notes added yet."}</p>
       {topic.realLifeExample && topic.myNotes && (
         <p className="record-example"><span>EXAMPLE</span>{topic.realLifeExample}</p>
+      )}
+      {topic.possibleQuestions && (
+        <p className="record-example"><span>POSSIBLE QUESTIONS</span>{topic.possibleQuestions}</p>
       )}
       <div className="record-meta"><span>{formatDate(topic.learnedDate)}</span></div>
     </article>
@@ -37,6 +57,7 @@ export default function LearningsPage({
   query,
   onQueryChange,
   onAdd,
+  onEdit,
 }: LearningsPageProps) {
   return (
     <section className="records-section">
@@ -52,7 +73,9 @@ export default function LearningsPage({
         />
       ) : (
         <div className="records-grid">
-          {learnings.map((topic) => <LearningCard key={topic.id} topic={topic} />)}
+          {learnings.map((topic) => (
+            <LearningCard key={topic.id} topic={topic} onEdit={onEdit} />
+          ))}
         </div>
       )}
     </section>
